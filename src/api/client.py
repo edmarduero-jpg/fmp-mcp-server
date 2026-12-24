@@ -1,9 +1,13 @@
 """
 Financial Modeling Prep API client
 """
+import logging
 import os
 import httpx
 from typing import Dict, Any, Optional
+
+# httpx logs full request URLs at INFO, which would include the API key
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # FMP API Base URL
 FMP_BASE_URL = "https://financialmodelingprep.com/stable"
@@ -39,8 +43,8 @@ async def fmp_api_request(endpoint: str, params: Dict = None, api_key: str = Non
             response.raise_for_status()  # Remove await here, httpx Response.raise_for_status() is not a coroutine
             return response.json()  # Remove await here, httpx Response.json() is not a coroutine
     except httpx.HTTPStatusError as e:
-        return {"error": f"HTTP error: {e.response.status_code}", "message": str(e)}
+        return {"error": f"HTTP error: {e.response.status_code}", "message": str(e).replace(params["apikey"], "***")}
     except httpx.RequestError as e:
-        return {"error": "Request error", "message": str(e)}
+        return {"error": "Request error", "message": str(e).replace(params["apikey"], "***")}
     except Exception as e:
-        return {"error": "Unknown error", "message": str(e)}
+        return {"error": "Unknown error", "message": str(e).replace(params["apikey"], "***")}
